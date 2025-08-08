@@ -1,0 +1,175 @@
+-- Xtrf Pet Spawner GUI by XtrfScripts
+
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "XtrfPetSpawnerGui"
+gui.ResetOnSpawn = false
+gui.Parent = PlayerGui
+
+-- Main Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 340, 0, 280)
+frame.Position = UDim2.new(0.5, -170, 0.5, -140)
+frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+frame.Active = true
+frame.Draggable = true
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.Parent = gui
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+-- Title
+local titleBar = Instance.new("Frame", frame)
+titleBar.Size = UDim2.new(1, 0, 0, 45)
+titleBar.BackgroundColor3 = Color3.fromRGB(85, 0, 170)
+Instance.new("UICorner", titleBar).CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel", titleBar)
+title.Size = UDim2.new(1, 0, 1, 0)
+title.BackgroundTransparency = 1
+title.Text = "Xtrf Pet Spawner"
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextSize = 20
+
+-- Tabs
+local petTab = Instance.new("TextButton", frame)
+petTab.Size = UDim2.new(0.5, 0, 0, 30)
+petTab.Position = UDim2.new(0, 0, 0, 50)
+petTab.Text = "Pet"
+petTab.BackgroundColor3 = Color3.fromRGB(60, 0, 120)
+petTab.Font = Enum.Font.GothamBold
+petTab.TextColor3 = Color3.new(1, 1, 1)
+petTab.TextSize = 16
+
+local seedTab = petTab:Clone()
+seedTab.Text = "Seed"
+seedTab.Position = UDim2.new(0.5, 0, 0, 50)
+seedTab.Parent = frame
+
+-- Pet Container
+local petFrame = Instance.new("Frame", frame)
+petFrame.Position = UDim2.new(0, 0, 0, 90)
+petFrame.Size = UDim2.new(1, 0, 1, -110)
+petFrame.BackgroundTransparency = 1
+
+-- TextBoxes for pet
+local function makeTextBox(name, order)
+	local box = Instance.new("TextBox", petFrame)
+	box.Size = UDim2.new(0.9, 0, 0, 30)
+	box.Position = UDim2.new(0.05, 0, 0, (order - 1) * 40)
+	box.PlaceholderText = name
+	box.Font = Enum.Font.Gotham
+	box.TextColor3 = Color3.new(1, 1, 1)
+	box.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+	box.TextSize = 14
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 6)
+	return box
+end
+
+local petNameBox = makeTextBox("Pet Name", 1)
+local petKGBox = makeTextBox("Pet KG", 2)
+local petAgeBox = makeTextBox("Pet Age", 3)
+
+-- Spawn Pet button
+local spawnPetBtn = Instance.new("TextButton", petFrame)
+spawnPetBtn.Size = UDim2.new(0.9, 0, 0, 35)
+spawnPetBtn.Position = UDim2.new(0.05, 0, 0, 120)
+spawnPetBtn.Text = "Spawn Pet"
+spawnPetBtn.BackgroundColor3 = Color3.fromRGB(85, 0, 170)
+spawnPetBtn.TextColor3 = Color3.new(1, 1, 1)
+spawnPetBtn.Font = Enum.Font.GothamBold
+spawnPetBtn.TextSize = 16
+Instance.new("UICorner", spawnPetBtn).CornerRadius = UDim.new(0, 8)
+
+-- Seed Container
+local seedFrame = Instance.new("Frame", frame)
+seedFrame.Position = petFrame.Position
+seedFrame.Size = petFrame.Size
+seedFrame.BackgroundTransparency = 1
+seedFrame.Visible = false
+
+local seedNameBox = makeTextBox("Seed Name", 1)
+seedNameBox.Parent = seedFrame
+
+-- Spawn Seed
+local spawnSeedBtn = spawnPetBtn:Clone()
+spawnSeedBtn.Text = "Spawn Seed"
+spawnSeedBtn.Position = UDim2.new(0.05, 0, 0, 60)
+spawnSeedBtn.Parent = seedFrame
+
+-- Spin Seed
+local spinSeedBtn = spawnPetBtn:Clone()
+spinSeedBtn.Text = "Spin Seed"
+spinSeedBtn.Position = UDim2.new(0.05, 0, 0, 105)
+spinSeedBtn.Parent = seedFrame
+
+-- Tab logic
+petTab.MouseButton1Click:Connect(function()
+	petFrame.Visible = true
+	seedFrame.Visible = false
+	petTab.BackgroundColor3 = Color3.fromRGB(100, 0, 200)
+	seedTab.BackgroundColor3 = Color3.fromRGB(60, 0, 120)
+end)
+
+seedTab.MouseButton1Click:Connect(function()
+	seedFrame.Visible = true
+	petFrame.Visible = false
+	seedTab.BackgroundColor3 = Color3.fromRGB(100, 0, 200)
+	petTab.BackgroundColor3 = Color3.fromRGB(60, 0, 120)
+end)
+
+-- Notification
+local function notify(text)
+	local n = Instance.new("TextLabel", gui)
+	n.Size = UDim2.new(0, 200, 0, 30)
+	n.Position = UDim2.new(0.5, -100, 1, -60)
+	n.BackgroundColor3 = Color3.fromRGB(85, 0, 170)
+	n.Text = text
+	n.Font = Enum.Font.GothamBold
+	n.TextColor3 = Color3.new(1, 1, 1)
+	n.TextSize = 14
+	Instance.new("UICorner", n).CornerRadius = UDim.new(0, 8)
+	game:GetService("TweenService"):Create(n, TweenInfo.new(0.5), {Position = UDim2.new(0.5, -100, 1, -100)}):Play()
+	task.delay(2, function() n:Destroy() end)
+end
+
+-- Load Spawner backend
+local Spawner
+task.spawn(function()
+	local success, result = pcall(function()
+		Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/XtrfScripts/Scripting/refs/heads/main/File"))()
+		Spawner.Load()
+	end)
+end)
+
+-- Buttons logic
+spawnPetBtn.MouseButton1Click:Connect(function()
+	if Spawner then
+		local name = petNameBox.Text
+		local kg = tonumber(petKGBox.Text)
+		local age = tonumber(petAgeBox.Text)
+		if name ~= "" and kg and age then
+			Spawner.SpawnPet(name, kg, age)
+			notify("✅ Pet Spawned!")
+		end
+	end
+end)
+
+spawnSeedBtn.MouseButton1Click:Connect(function()
+	if Spawner and seedNameBox.Text ~= "" then
+		Spawner.SpawnSeed(seedNameBox.Text)
+		notify("✅ Seed Spawned!")
+	end
+end)
+
+spinSeedBtn.MouseButton1Click:Connect(function()
+	if Spawner and seedNameBox.Text ~= "" then
+		Spawner.Spin(seedNameBox.Text)
+		notify("🎡 Seed Spun!")
+	end
+end)
